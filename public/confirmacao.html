@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedido Confirmado — L'Art Peppers</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  body { background: #0a0a08; min-height: 100vh; display: flex; flex-direction: column; }
+  .confirm-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 4rem 2rem; }
+  .confirm-card { max-width: 560px; width: 100%; border: 1px solid rgba(201,148,58,0.25); background: rgba(255,255,255,0.02); padding: 3.5rem 3rem; text-align: center; animation: fadeUp 0.8s ease forwards; }
+  .confirm-icon { font-size: 3.5rem; margin-bottom: 1.5rem; }
+  .confirm-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: #faf6ef; margin-bottom: 0.5rem; }
+  .confirm-title em { color: #c9943a; font-style: italic; }
+  .confirm-sub { color: rgba(245,237,224,0.6); font-size: 0.9rem; margin-bottom: 2rem; line-height: 1.7; }
+  .order-number-box { background: rgba(192,32,15,0.1); border: 1px solid rgba(192,32,15,0.3); padding: 1.2rem; margin-bottom: 2rem; }
+  .order-number-box small { display:block; font-size:0.6rem; letter-spacing:0.4em; text-transform:uppercase; color:#c9943a; margin-bottom:0.4rem; }
+  .order-number-box strong { font-size: 1.4rem; color: #faf6ef; font-family:'Playfair Display',serif; }
+  .confirm-details { text-align:left; border-top:1px solid rgba(201,148,58,0.15); padding-top:1.5rem; margin-bottom:2rem; }
+  .confirm-details p { font-size:0.85rem; color:rgba(245,237,224,0.7); line-height:2; }
+  .confirm-details strong { color:#faf6ef; }
+  .btn-back { display:inline-block; margin-top:0; text-decoration:none; }
+</style>
+</head>
+<body>
+<nav class="nav nav-simple"><a href="/" class="nav-brand">L'Art <span>Peppers</span></a></nav>
+
+<div class="confirm-wrap">
+  <div class="confirm-card">
+    <div class="confirm-icon" id="confirmIcon">✅</div>
+    <h1 class="confirm-title" id="confirmTitle">Pedido <em>confirmado!</em></h1>
+    <p class="confirm-sub" id="confirmSub">Obrigado pela sua compra. Você receberá um e-mail com os detalhes do pedido em breve.</p>
+
+    <div class="order-number-box">
+      <small>Número do pedido</small>
+      <strong id="orderNumberDisplay">—</strong>
+    </div>
+
+    <div class="confirm-details" id="confirmDetails"></div>
+
+    <a href="/" class="btn-primary btn-back">← Voltar à loja</a>
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const orderNumber = params.get('order');
+  const payMethod   = params.get('pay');
+  const status      = params.get('status');
+
+  if (orderNumber) document.getElementById('orderNumberDisplay').textContent = orderNumber;
+
+  if (status === 'failed') {
+    document.getElementById('confirmIcon').textContent = '❌';
+    document.getElementById('confirmTitle').innerHTML = 'Pagamento <em>recusado</em>';
+    document.getElementById('confirmSub').textContent = 'Não conseguimos aprovar o pagamento. Verifique os dados do cartão ou tente outra forma de pagamento.';
+  } else if (payMethod === 'pix') {
+    document.getElementById('confirmIcon').textContent = '⚡';
+    document.getElementById('confirmTitle').innerHTML = 'Aguardando <em>pagamento</em>';
+    document.getElementById('confirmSub').textContent = 'Seu pedido foi registrado! Finalize o pagamento via PIX para confirmarmos o envio.';
+  }
+
+  const details = document.getElementById('confirmDetails');
+  if (status !== 'failed') {
+    details.innerHTML = `
+      <p>📦 <strong>Prazo de envio:</strong> até 3 dias úteis após confirmação do pagamento</p>
+      <p>📧 <strong>Confirmação:</strong> enviada para o e-mail cadastrado</p>
+      <p>📞 <strong>Dúvidas?</strong> Entre em contato pelo Instagram <strong>@lartpeppers</strong></p>
+    `;
+  } else {
+    details.innerHTML = `<p>💳 <strong>Tente novamente</strong> com outro cartão ou escolha o PIX.</p>`;
+  }
+
+  localStorage.removeItem('lart_cart');
+</script>
+</body>
+</html>
